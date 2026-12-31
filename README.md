@@ -1,16 +1,50 @@
-# React + Vite
+# MimicAI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+MimicAI analyzes reference photos and videos directly in your browser to extract lighting, color grading, aspect ratio, pacing, and keyframes — and generates structured AI recreation prompts ready for tools like ChatGPT, Gemini, Veo, Runway, or Kling.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Photo Studio** — Upload a reference photo (or paste a YouTube link) and a subject photo to extract lighting, contrast, color temperature, palette, and framing, producing four prompt styles (*Exact Match*, *Upgraded Style*, *Creative Twist*, *Clean Editorial*).
+- **Video Studio** — Samples keyframes directly in-browser via HTML5 Canvas, estimates frame-to-frame motion and clip duration, classifies video style, and generates shot-by-shot build prompts.
+- **Resources & Prompt Library** — Built-in guides and curated prompt inspirations.
+- **Privacy-First Client Processing** — Uploaded photos and videos are processed locally in the browser; prompt history is stored in `localStorage`.
+- **Optional Dev Middleware** — Includes a local Vite `/api/recreate` endpoint (`server/recreateHandler.js`) with rate limiting and input validation.
+- **Optional Google Sign-In** — Supports live Google OAuth via `VITE_GOOGLE_CLIENT_ID`, or local demo sign-in when unset.
 
-## React Compiler
+## Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **React 19** + **Vite 8**
+- **Tailwind CSS 4** (`@tailwindcss/vite`)
+- **Lucide React** icons
+- **Oxlint** for linting
 
-## Expanding the Oxlint configuration
+## Getting Started
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+npm run preview
+```
+
+Lint:
+
+```bash
+npm run lint
+```
+
+## Environment Variables
+
+Copy `.env.example` to `.env` if configuring optional integrations:
+
+- `GEMINI_API_KEY` — optional key placeholder in `.env.example`
+- `VITE_GOOGLE_CLIENT_ID` — optional Google Cloud OAuth Client ID for live Google Sign-In
+
+## License
+
+No open-source license has been added yet. Add a `LICENSE` file (such as MIT or Apache-2.0) before distributing or accepting external contributions.

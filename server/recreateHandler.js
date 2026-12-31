@@ -101,13 +101,20 @@ function buildPhotoPromptOptions({ referenceAnalysis, styleControls, customPromp
   };
 }
 
-function buildVideoPromptOptions({ referenceAnalysis, styleControls, customPrompt }) {
+function buildVideoPromptOptions({ referenceAnalysis, styleControls, videoType, customPrompt }) {
   const visual = referenceAnalysis?.visualProfile;
   const paletteText = Array.isArray(referenceAnalysis?.colorProfile?.palette)
     ? referenceAnalysis.colorProfile.palette.slice(0, 6).map((c) => sanitizeText(c, 16)).join(', ')
-    : '';
+    : '#09090b, #06b6d4, #8b5cf6';
   const aspect = sanitizeText(visual?.aspectLabel, 40) || 'Vertical 9:16';
-  const duration = sanitizeText(referenceAnalysis?.durationLabel, 16) || '0:08';
+  const resText = aspect.includes('16:9')
+    ? '1920x1080 (16:9)'
+    : aspect.includes('4:5')
+      ? '1080x1350 (4:5)'
+      : aspect.includes('1:1')
+        ? '1080x1080 (1:1)'
+        : '1080x1920 (9:16)';
+  const duration = sanitizeText(referenceAnalysis?.durationLabel, 16) || '0:15';
   const bpm = Number.isFinite(Number(referenceAnalysis?.pacingProfile?.bpm))
     ? Math.min(240, Math.max(40, Number(referenceAnalysis.pacingProfile.bpm)))
     : 118;
@@ -115,66 +122,80 @@ function buildVideoPromptOptions({ referenceAnalysis, styleControls, customPromp
     ? Math.min(30, Math.max(0.2, Number(referenceAnalysis.pacingProfile.cutIntervalSec)))
     : 1.5;
   const lightingInfo = visual
-    ? `${sanitizeText(visual.lightingKey, 40)}, ${sanitizeText(visual.contrastLabel, 40)}, ${sanitizeText(visual.temperature, 40)} tones, palette (${paletteText})`
-    : sanitizeText(referenceAnalysis?.colorProfile?.name, 80) || 'cinematic balanced lighting';
+    ? `${sanitizeText(visual.lightingKey, 40)}, ${sanitizeText(visual.contrastLabel, 40)}, ${sanitizeText(visual.temperature, 40)} tones`
+    : sanitizeText(referenceAnalysis?.colorProfile?.name, 80) || 'Cinematic balanced contrast';
+  const cleanType = sanitizeText(videoType, 50);
+  const resolvedType =
+    cleanType && cleanType !== 'Auto-Detect'
+      ? cleanType
+      : sanitizeText(referenceAnalysis?.detectedVideoType, 60)
+        ? sanitizeText(referenceAnalysis.detectedVideoType, 60)
+        : referenceAnalysis?.platform === 'instagram' || referenceAnalysis?.platform === 'tiktok'
+          ? 'Viral Reel / Short'
+          : aspect.includes('16:9')
+            ? 'Cinematic Edit / B-Roll'
+            : 'Viral Reel / Short';
+
   const keyframes = Array.isArray(referenceAnalysis?.keyframes)
     ? referenceAnalysis.keyframes.slice(0, 6)
     : [];
-  const shotTimeline = keyframes.length
+  const timelineBlock = keyframes.length
     ? keyframes
         .map(
           (kf, idx) =>
-            `Shot ${Number(kf.index) || idx + 1} (${sanitizeText(kf.timeLabel, 12) || '0:00'}): match reference framing, subject motion, and camera move`,
+            `- Shot ${Number(kf.index) || idx + 1} (${sanitizeText(kf.timeLabel, 12) || '0:00'}): Match reference framing, subject action, camera move, and lighting transition.`,
         )
-        .join('; ')
-    : `Opening shot (0:00): establish scene and subject; Mid shot: dynamic camera movement and action; Closing shot (${duration}): hold frame and resolve transition`;
-  const motionClause = styleControls?.cameraMotion
-    ? 'Match exact camera movement (dolly/gimbal tracking, pan speed, and lens parallax).'
-    : 'Keep camera steady on a locked tripod.';
-  const pacingClause = styleControls?.beatSync
-    ? `Cut and speed-ramp on the beat at ${bpm} BPM (~${cutInterval}s per shot).`
-    : `Smooth continuous pacing across the ${duration} clip.`;
-  const finishClause = styleControls?.artStyle
-    ? 'Natural 180-degree shutter motion blur, subtle 35mm film grain, rich dynamic range.'
-    : 'Clean digital cinema sharpness with realistic motion blur.';
+        .join('\n')
+    : `- Shot 1 (0:00): Opening hook establishing framing, palette, and motion.\n- Shot 2 (mid): Main action, kinetic text/graphics, and camera movement.\n- Shot 3 (${duration}): Closing beat, hero frame hold, and clean outro transition.`;
+
   const cleanCustom = sanitizeText(customPrompt);
-  const extra = cleanCustom ? ` Additional direction: ${cleanCustom}.` : '';
+  const extra = cleanCustom ? `\n- Custom Direction: ${cleanCustom}` : '';
+  const buildHowTo = (engineNote, fps) =>
+    [
+      'HOW TO BUILD THIS VIDEO (STEP BY STEP):',
+      '1. Inspect reference media using ffprobe/ffmpeg: check exact duration, FPS, resolution, and audio track.',
+      `2. Extract reference keyframes & audio onset timestamps (whisper-cli / numpy+soundfile) so cuts land accurately (~${cutInterval}s avg).`,
+      `3. Build the composition in ${engineNote} at ${resText}, ${fps}fps, matching palette (${paletteText}) and lighting (${lightingInfo}).`,
+      `4. Apply controls: Color Grading=${styleControls?.colorGrading ? 'ON' : 'OFF'}, Camera Motion=${styleControls?.cameraMotion ? 'ON' : 'OFF'}, Beat Sync (${bpm} BPM)=${styleControls?.beatSync ? 'ON' : 'OFF'}, Art Style/Grain=${styleControls?.artStyle ? 'ON' : 'OFF'}.`,
+      '5. Preview 3 still frames (start, middle, end) to verify framing, readability, and colors before rendering.',
+      `6. Render final H.264 MP4 (yuv420p, ${fps}fps, crisp audio mux) to outputs/recreation.mp4 and verify playback duration.`,
+    ].join('\n');
 
   const promptOptions = [
     {
       id: 'exact',
-      label: 'Shot-by-Shot Match',
-      badge: 'Same-to-Same Video',
-      description: 'Video prompt matching clip duration, shot timestamps, camera motion, and pacing.',
-      prompt: `VIDEO GENERATION PROMPT (${duration}, ${aspect}, 24fps): Recreate the reference video scene-for-scene with consistent framing, lighting, and subject motion across all frames. Timeline: ${shotTimeline}. ${motionClause} ${pacingClause} Lighting & color grade: ${lightingInfo}. ${finishClause} Smooth temporal consistency, no frame flickering.${extra}`,
+      label: 'Shot-by-Shot Build',
+      badge: 'Same-to-Same',
+      description: 'Full step-by-step build prompt matching exact video type, timing, cuts, and look.',
+      prompt: `CREATE A ${resolvedType.toUpperCase()} — EXACT RECREATION\n\nSPECS:\n- Video Type: ${resolvedType}\n- Output: ${resText}, ${duration}, 30fps, H.264 MP4\n- Color & Lighting: ${lightingInfo} | Palette: ${paletteText}\n- Pacing: ${styleControls?.beatSync ? `Beat-synced at ${bpm} BPM (~${cutInterval}s/shot)` : `Smooth continuous pacing (~${cutInterval}s/shot)`}${extra}\n\nSHOT-BY-SHOT TIMELINE:\n${timelineBlock}\n\n${buildHowTo('HyperFrames / Remotion / HTML5 Canvas + FFmpeg', 30)}`,
     },
     {
       id: 'upgraded',
-      label: 'Cinematic Reel Pro',
-      badge: 'Upgraded Video',
-      description: 'Elevates the clip with gimbal tracking, speed ramps, rim light, and sound cues.',
-      prompt: `VIDEO GENERATION PROMPT (${duration}, ${aspect}, 24fps, anamorphic cinema): Upgraded high-budget recreation of the reference video featuring smooth stabilized gimbal push-in, crisp speed-ramp transitions, sculpted key light with volumetric rim highlights, deeper shadow contrast, and refined ${lightingInfo}. Timeline: ${shotTimeline}. ${pacingClause} Ambient cinematic audio cues, realistic physics and motion blur.${extra}`,
+      label: 'Cinematic Pro Build',
+      badge: 'Upgraded Edit',
+      description: 'Upgrades the video with speed ramps, kinetic titles, film grain, and sound design.',
+      prompt: `CREATE A ${resolvedType.toUpperCase()} — CINEMATIC PRO UPGRADE\n\nSPECS:\n- Video Type: ${resolvedType} (Cinema-Grade Upgrade)\n- Output: ${resText}, ${duration}, 24fps, anamorphic feel\n- Upgrades: Smooth stabilized dolly/gimbal motion, speed-ramp transitions, volumetric rim light, deeper contrast, subtle 35mm film grain\n- Color & Palette: ${lightingInfo} | ${paletteText}${extra}\n\nSHOT-BY-SHOT TIMELINE:\n${timelineBlock}\n\n${buildHowTo('Remotion or HyperFrames + FFmpeg color grade pass', 24)}`,
     },
     {
       id: 'creative',
-      label: 'Viral Motion Twist',
-      badge: 'Dynamic Edit',
-      description: 'Whip-pan match cuts, beat-synced energy, and bold moody atmosphere.',
-      prompt: `VIDEO GENERATION PROMPT (${duration}, ${aspect}, 30fps, high-energy viral edit): Dynamic reimagining of the reference video with whip-pan and optical-flow match cuts synced to ${bpm} BPM. Subject moves confidently through a moody golden-hour or neon-lit environment with atmospheric haze, glowing bokeh, and high-contrast ${lightingInfo}. Seamless camera orbit, punchy speed ramps on beat drops, consistent character motion.${extra}`,
+      label: 'Viral Motion Edit',
+      badge: 'High Retention',
+      description: 'Whip-pan match cuts, bold kinetic typography, and beat-drop pacing for Reels/Shorts.',
+      prompt: `CREATE A ${resolvedType.toUpperCase()} — HIGH-RETENTION VIRAL EDIT\n\nSPECS:\n- Video Type: ${resolvedType} (Fast Viral Cut)\n- Output: ${resText}, ${duration}, 30fps\n- Style: Whip-pan / zoom-blur match cuts synced to ${bpm} BPM drops, bold animated captions, hook frame in first 0–2s\n- Color & Palette: High-contrast punch | ${paletteText}${extra}\n\nSHOT-BY-SHOT TIMELINE:\n${timelineBlock}\n\n${buildHowTo('HTML5 Canvas / HyperFrames + puppeteer-core + FFmpeg image2pipe', 30)}`,
     },
     {
       id: 'slowmo',
-      label: 'Smooth Slow-Mo',
-      badge: '60fps Editorial',
-      description: 'Fluid slow-motion glide with dreamy depth of field and subtle atmospheric motion.',
-      prompt: `VIDEO GENERATION PROMPT (${duration}, ${aspect}, 60fps slow-motion): Fluid, ultra-smooth slow-motion video recreation of the reference clip. Continuous slow camera push-in with shallow depth of field, natural hair and fabric movement, floating subtle dust or light particles, soft volumetric glow, and color grade matched to ${lightingInfo}. Serene cinematic pacing, zero frame jitter, sharp focus on subject.${extra}`,
+      label: 'Smooth 60fps Editorial',
+      badge: 'Slow-Mo Look',
+      description: 'Fluid 60fps slow-motion push-in with dreamy depth, soft glow, and clean audio bed.',
+      prompt: `CREATE A ${resolvedType.toUpperCase()} — SMOOTH 60FPS EDITORIAL\n\nSPECS:\n- Video Type: ${resolvedType} (Editorial Slow-Motion)\n- Output: ${resText}, ${duration}, 60fps fluid motion\n- Style: Continuous slow push-in, shallow depth of field, subtle atmospheric glow/particles, gentle cross-dissolves\n- Color & Palette: Soft lifted blacks, ${lightingInfo} | ${paletteText}${extra}\n\nSHOT-BY-SHOT TIMELINE:\n${timelineBlock}\n\n${buildHowTo('Remotion (spring-eased motion) + FFmpeg 60fps render', 60)}`,
     },
   ];
 
   return {
     mode: 'local-prompt',
     mediaKind: 'video',
-    model: 'MimicAI Video Prompt Analyzer',
+    model: 'MimicAI Video Build Prompt Generator',
     prompt: promptOptions[0].prompt,
     promptOptions,
     negativePrompt:

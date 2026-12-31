@@ -69,8 +69,19 @@ const QUICK_PROMPTS = [
   'Boost neon rim highlights',
 ];
 
+const VIDEO_TYPES = [
+  'Auto-Detect',
+  'Viral Reel / Short',
+  'Lyric / Music Video',
+  'Motion Graphic Explainer',
+  'Cinematic Edit / B-Roll',
+  'Talking-Head / Podcast Clip',
+];
+
 export default function StyleControlsPanel({
   mode = 'photo',
+  videoType = 'Auto-Detect',
+  onVideoTypeChange,
   styleControls,
   onToggleControl,
   customPrompt,
@@ -97,6 +108,29 @@ export default function StyleControlsPanel({
           Choose which attributes to transfer from the reference
         </span>
       </div>
+
+      {/* Video Type Selector (Video Studio only) */}
+      {isVideoMode && (
+        <div className="mb-4">
+          <p className="mb-2 text-xs font-medium text-zinc-300">Video Type</p>
+          <div className="flex flex-wrap gap-1.5">
+            {VIDEO_TYPES.map((type) => (
+              <button
+                key={type}
+                type="button"
+                onClick={() => onVideoTypeChange?.(type)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-medium transition ${
+                  videoType === type
+                    ? 'bg-cyan-500 text-zinc-950 shadow-sm shadow-cyan-500/20'
+                    : 'border border-zinc-800 bg-zinc-950/70 text-zinc-400 hover:border-zinc-700 hover:text-zinc-200'
+                }`}
+              >
+                {type}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
 
       {/* 4 Toggle Switches */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">

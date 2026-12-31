@@ -27,6 +27,7 @@ export default function ReferenceUploadBox({
   const inputRef = useRef(null);
   const [isDragging, setIsDragging] = useState(false);
   const [urlInput, setUrlInput] = useState('');
+  const [urlError, setUrlError] = useState('');
 
   const handleDrop = (e) => {
     e.preventDefault();
@@ -41,11 +42,15 @@ export default function ReferenceUploadBox({
     if (!trimmed) return;
     try {
       const parsed = new URL(trimmed);
-      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return;
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        setUrlError('Please enter a valid http:// or https:// URL.');
+        return;
+      }
+      setUrlError('');
       onUrlSubmit(parsed.toString());
       setUrlInput('');
     } catch {
-      // Ignore invalid URLs
+      setUrlError('Please enter a valid URL starting with https:// or http://.');
     }
   };
 
@@ -91,7 +96,13 @@ export default function ReferenceUploadBox({
           onClick={() => inputRef.current?.click()}
           role="button"
           tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+          aria-label={isVideoMode ? 'Upload reference video' : 'Upload reference photo'}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
           className={`group flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center transition-all ${
             isDragging
               ? 'border-violet-400 bg-violet-500/10'
@@ -122,7 +133,7 @@ export default function ReferenceUploadBox({
       ) : (
         <div className="relative overflow-hidden rounded-xl border border-zinc-800 bg-zinc-950">
           <div className="relative flex h-[210px] w-full items-center justify-center overflow-hidden bg-zinc-950">
-            {referenceItem.sourceType === 'file' && referenceItem.previewUrl ? (
+            {referenceItem.previewUrl ? (
               referenceItem.mediaType === 'video' ? (
                 <video
                   src={referenceItem.previewUrl}
@@ -135,7 +146,7 @@ export default function ReferenceUploadBox({
                 <img
                   src={referenceItem.previewUrl}
                   alt={referenceItem.title}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full bg-zinc-950 object-contain"
                 />
               )
             ) : (
@@ -181,32 +192,48 @@ export default function ReferenceUploadBox({
         </div>
       )}
 
-      {/* Social Media Link Input (Video Studio only) */}
-      {isVideoMode && (
-        <form onSubmit={handleUrlForm} className="mt-3 flex gap-2">
-          <div className="relative flex-1">
-            <Link2 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500" />
-            <input
-              type="url"
-              value={urlInput}
-              onChange={(e) => setUrlInput(e.target.value)}
-              placeholder="Paste Instagram Reel, TikTok, or YouTube Short URL..."
-              className="w-full rounded-xl border border-zinc-800 bg-zinc-950/80 py-2 pr-3 pl-9 text-xs text-zinc-100 placeholder:text-zinc-500 focus:border-violet-500/70 focus:outline-none"
-            />
-          </div>
-          <button
-            type="submit"
-            disabled={!urlInput.trim() || isAnalyzing}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-violet-500/30 bg-violet-500/15 px-3.5 py-2 text-xs font-medium text-violet-200 transition hover:bg-violet-500/25 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            {isAnalyzing ? (
-              <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            ) : (
-              <Sparkles className="h-3.5 w-3.5" />
-            )}
-            Extract
-          </button>
-        </form>
+      {/* URL Input: YouTube Thumbnail Grabber on Photo Studio, Social Link on Video Studio */}
+      <form onSubmit={handleUrlForm} className="mt-3 flex gap-2" noValidate>
+        <div className="relative flex-1">
+          <Link2 className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500" />
+          <input
+            type="url"
+            value={urlInput}
+            onChange={(e) => {
+              setUrlInput(e.target.value);
+              if (urlError) setUrlError('');
+            }}
+            aria-invalid={Boolean(urlError)}
+            aria-describedby={urlError ? 'reference-url-error' : undefined}
+            placeholder={
+              isVideoMode
+                ? 'Paste Instagram Reel, TikTok, or YouTube Short URL...'
+                : 'Paste YouTube link to grab & recreate its thumbnail...'
+            }
+            className={`w-full rounded-xl border bg-zinc-950/80 py-2 pr-3 pl-9 text-xs text-zinc-100 placeholder:text-zinc-500 focus:outline-none ${
+              urlError
+                ? 'border-red-500/70 focus:border-red-400'
+                : 'border-zinc-800 focus:border-amber-500/70'
+            }`}
+          />
+        </div>
+        <button
+          type="submit"
+          disabled={!urlInput.trim() || isAnalyzing}
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/15 px-3.5 py-2 text-xs font-medium text-amber-200 transition hover:bg-amber-500/25 disabled:cursor-not-allowed disabled:opacity-40"
+        >
+          {isAnalyzing ? (
+            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+          ) : (
+            <Sparkles className="h-3.5 w-3.5" />
+          )}
+          {isVideoMode ? 'Extract' : 'Grab Thumbnail'}
+        </button>
+      </form>
+      {urlError && (
+        <p id="reference-url-error" role="alert" className="mt-1.5 text-xs text-red-400">
+          {urlError}
+        </p>
       )}
 
       {/* Extracted Style Analysis Status */}
@@ -238,6 +265,12 @@ export default function ReferenceUploadBox({
           <p className="mt-1.5 text-xs leading-relaxed text-zinc-400">
             {referenceAnalysis.summary}
           </p>
+          {referenceAnalysis.detectedVideoType && (
+            <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-1.5 text-[11px] text-cyan-200">
+              <span className="font-semibold">Detected Type:</span>
+              <span>{referenceAnalysis.detectedVideoType}</span>
+            </div>
+          )}
           <div className="mt-2 flex flex-wrap gap-1.5">
             {referenceAnalysis.extractedTags?.map((tag) => (
               <span

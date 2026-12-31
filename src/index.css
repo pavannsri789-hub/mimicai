@@ -1,10 +1,38 @@
 @import "tailwindcss";
 
+/* Warm Cinema palette mapping for cohesive espresso-charcoal & amber-gold theme */
+@theme {
+  --color-zinc-950: #14110e;
+  --color-zinc-900: #1c1814;
+  --color-zinc-800: #2f2822;
+  --color-zinc-700: #453a30;
+  --color-zinc-600: #635547;
+  --color-zinc-500: #8c7d6e;
+  --color-zinc-400: #b0a292;
+  --color-zinc-300: #d4c8ba;
+  --color-zinc-200: #eae1d6;
+  --color-zinc-100: #f7f1e8;
+
+  --color-violet-600: #d97706;
+  --color-violet-500: #f59e0b;
+  --color-violet-400: #fbbf24;
+  --color-violet-300: #fcd34d;
+  --color-violet-200: #fde68a;
+
+  --color-fuchsia-600: #b45309;
+  --color-fuchsia-500: #d97706;
+
+  --color-cyan-500: #eab308;
+  --color-cyan-400: #facc15;
+  --color-cyan-300: #fde047;
+  --color-cyan-200: #fef08a;
+}
+
 @layer base {
   body {
     font-family: 'Inter', system-ui, -apple-system, sans-serif;
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #12100e;
+    color: #f7f1e8;
   }
 
   code, pre, .font-mono {
@@ -12,26 +40,26 @@
   }
 }
 
-/* Subtle studio grid backdrop */
+/* Subtle warm film studio grid backdrop */
 .bg-studio-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+    linear-gradient(to right, rgba(245, 158, 11, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(245, 158, 11, 0.035) 1px, transparent 1px);
   background-size: 36px 36px;
 }
 
-/* Custom subtle scrollbars */
+/* Custom warm scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #12100e;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #3a3027;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #524437;
 }

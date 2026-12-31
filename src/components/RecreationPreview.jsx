@@ -45,53 +45,64 @@ async function createImagePairBlob(referenceUrl, subjectUrl) {
   }
   if (!loaded.length) return null;
 
-  const cellW = 720;
-  const cellH = 900;
+  const maxPanelW = 960;
+  const maxPanelH = 960;
   const headerH = 52;
   const gap = 24;
   const pad = 24;
-  const totalW = pad * 2 + loaded.length * cellW + (loaded.length - 1) * gap;
-  const totalH = pad * 2 + headerH + cellH;
+
+  // Size each panel dynamically to the image's exact natural aspect ratio (zero crop!)
+  const panels = loaded.map((item) => {
+    const iw = item.img.naturalWidth || 720;
+    const ih = item.img.naturalHeight || 720;
+    const scale = Math.min(1, maxPanelW / iw, maxPanelH / ih);
+    return {
+      ...item,
+      dw: Math.max(1, Math.round(iw * scale)),
+      dh: Math.max(1, Math.round(ih * scale)),
+    };
+  });
+
+  const totalW =
+    pad * 2 +
+    panels.reduce((sum, p) => sum + p.dw, 0) +
+    (panels.length - 1) * gap;
+  const maxDh = Math.max(...panels.map((p) => p.dh));
+  const totalH = pad * 2 + headerH + maxDh;
 
   const canvas = document.createElement('canvas');
   canvas.width = totalW;
   canvas.height = totalH;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#09090b';
+  ctx.fillStyle = '#14110e';
   ctx.fillRect(0, 0, totalW, totalH);
 
-  loaded.forEach((item, idx) => {
-    const x = pad + idx * (cellW + gap);
-    const y = pad + headerH;
+  let cursorX = pad;
+  panels.forEach((panel) => {
+    const x = cursorX;
+    const y = pad + headerH + Math.round((maxDh - panel.dh) / 2);
 
     // Label header
     ctx.fillStyle = '#e4e4e7';
     ctx.font = 'bold 20px Inter, system-ui, sans-serif';
-    ctx.fillText(item.label, x + 4, pad + 32);
+    ctx.fillText(panel.label, x + 4, pad + 32);
 
-    // Draw image with cover-fit inside rounded rect
-    const { img } = item;
-    const iw = img.naturalWidth || cellW;
-    const ih = img.naturalHeight || cellH;
-    const scale = Math.max(cellW / iw, cellH / ih);
-    const dw = iw * scale;
-    const dh = ih * scale;
-    const dx = x + (cellW - dw) / 2;
-    const dy = y + (cellH - dh) / 2;
-
+    // Draw 100% full uncropped image inside rounded rect
     ctx.save();
     ctx.beginPath();
-    ctx.roundRect(x, y, cellW, cellH, 16);
+    ctx.roundRect(x, y, panel.dw, panel.dh, 14);
     ctx.clip();
-    ctx.drawImage(img, dx, dy, dw, dh);
+    ctx.drawImage(panel.img, x, y, panel.dw, panel.dh);
     ctx.restore();
 
     ctx.strokeStyle = 'rgba(255,255,255,0.14)';
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.roundRect(x, y, cellW, cellH, 16);
+    ctx.roundRect(x, y, panel.dw, panel.dh, 14);
     ctx.stroke();
+
+    cursorX += panel.dw + gap;
   });
 
   return new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
@@ -129,7 +140,7 @@ async function createKeyframeSheetBlob(keyframes, title = 'REFERENCE VIDEO') {
   canvas.height = totalH;
   const ctx = canvas.getContext('2d');
 
-  ctx.fillStyle = '#09090b';
+  ctx.fillStyle = '#14110e';
   ctx.fillRect(0, 0, totalW, totalH);
   ctx.fillStyle = '#f4f4f5';
   ctx.font = 'bold 20px Inter, system-ui, sans-serif';
@@ -143,7 +154,7 @@ async function createKeyframeSheetBlob(keyframes, title = 'REFERENCE VIDEO') {
 
     const iw = kf.img.naturalWidth || cellW;
     const ih = kf.img.naturalHeight || cellH;
-    const scale = Math.max(cellW / iw, cellH / ih);
+    const scale = Math.min(cellW / iw, cellH / ih);
     const dw = iw * scale;
     const dh = ih * scale;
     const dx = x + (cellW - dw) / 2;
@@ -153,6 +164,8 @@ async function createKeyframeSheetBlob(keyframes, title = 'REFERENCE VIDEO') {
     ctx.beginPath();
     ctx.roundRect(x, y, cellW, cellH, 12);
     ctx.clip();
+    ctx.fillStyle = '#14110e';
+    ctx.fillRect(x, y, cellW, cellH);
     ctx.drawImage(kf.img, dx, dy, dw, dh);
     ctx.restore();
 
@@ -188,7 +201,7 @@ export default function RecreationPreview({
   if (!isGenerating && !result) return null;
 
   const refImageUrl =
-    referenceItem?.sourceType === 'file' && referenceItem?.mediaType !== 'video'
+    referenceItem?.previewUrl && referenceItem?.mediaType !== 'video'
       ? referenceItem.previewUrl
       : null;
   const subImageUrl =
@@ -228,11 +241,12 @@ export default function RecreationPreview({
 
   const copyPromptText = async () => {
     const textToCopy = enrichedPrompt || activePrompt;
-    if (!textToCopy) return;
+    if (!textToCopy) return false;
     try {
       await navigator.clipboard.writeText(textToCopy);
+      return true;
     } catch {
-      // Fallback ignored
+      return false;
     }
   };
 
@@ -273,8 +287,8 @@ export default function RecreationPreview({
     } catch {
       // Fall through to text copy
     }
-    await copyPromptText();
-    return 'text';
+    const textOk = await copyPromptText();
+    return textOk ? 'text' : 'failed';
   };
 
   const handleDownloadKeyframes = async () => {
@@ -317,6 +331,14 @@ export default function RecreationPreview({
 
   const handleCopyPrompt = async () => {
     const modeCopied = await copyPromptAndVisuals();
+    if (modeCopied === 'failed' || modeCopied === 'none') {
+      setCopied(false);
+      setLaunchNotice(
+        'Clipboard access was blocked. Select the prompt text manually or click "Download .txt".',
+      );
+      setTimeout(() => setLaunchNotice(''), 5000);
+      return;
+    }
     setCopied(true);
     setLaunchNotice(
       modeCopied === 'both' && hasKeyframes
@@ -325,9 +347,27 @@ export default function RecreationPreview({
           ? 'Copied Prompt + Reference & Subject images! Press Ctrl+V to paste.'
           : isVideoMode && hasKeyframes
             ? 'Copied Video Prompt + Reference Video details. Use "Copy Keyframes" or "Download Keyframes" for the screenshots.'
-            : '',
+            : 'Copied prompt to clipboard.',
     );
     setTimeout(() => setCopied(false), 2000);
+  };
+
+  const handleDownloadPromptTxt = () => {
+    const text = enrichedPrompt || activePrompt;
+    if (!text) return;
+    const parts = [text];
+    if (result?.negativePrompt) {
+      parts.push(`\n\nNegative Prompt:\n${result.negativePrompt}`);
+    }
+    const blob = new Blob([parts.join('')], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `mimicai-prompt-${result?.jobId || mode}.txt`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setLaunchNotice('Downloaded prompt as .txt file.');
+    setTimeout(() => setLaunchNotice(''), 4000);
   };
 
   const handleCopyImages = async () => {
@@ -405,9 +445,16 @@ export default function RecreationPreview({
               <span className="font-mono text-zinc-400">{progress.percent}%</span>
             </div>
 
-            <div className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-zinc-800">
+            <div
+              role="progressbar"
+              aria-label="Prompt generation progress"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress.percent}
+              className="mt-3 h-2.5 w-full overflow-hidden rounded-full bg-zinc-800"
+            >
               <div
-                className="h-full rounded-full bg-gradient-to-r from-violet-500 via-fuchsia-500 to-cyan-400 transition-all duration-300"
+                className="h-full rounded-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-300 transition-all duration-300"
                 style={{ width: `${progress.percent}%` }}
               />
             </div>
@@ -489,6 +536,15 @@ export default function RecreationPreview({
                 )}
               </button>
 
+              <button
+                type="button"
+                onClick={handleDownloadPromptTxt}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-500/35 bg-amber-500/10 px-3.5 py-2 text-xs font-semibold text-amber-200 transition hover:border-amber-400/60 hover:bg-amber-500/20"
+              >
+                <Download className="h-3.5 w-3.5" />
+                Download .txt
+              </button>
+
               {hasBundleableImage && (
                 <>
                   <button
@@ -565,7 +621,11 @@ export default function RecreationPreview({
           </div>
 
           {launchNotice && (
-            <div className="mb-3 rounded-xl border border-cyan-500/30 bg-cyan-500/10 px-3.5 py-2 text-xs text-cyan-200">
+            <div
+              role="status"
+              aria-live="polite"
+              className="mb-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-2 text-xs text-amber-200"
+            >
               {launchNotice}
             </div>
           )}
@@ -623,9 +683,9 @@ export default function RecreationPreview({
                 Ready to Paste
               </span>
             </div>
-            <p className="font-mono text-xs leading-relaxed text-zinc-100 select-all sm:text-sm">
+            <pre className="whitespace-pre-wrap font-mono text-xs leading-relaxed text-zinc-100 select-all sm:text-sm">
               {activePrompt}
-            </p>
+            </pre>
 
             {result.negativePrompt && (
               <div className="mt-3 border-t border-zinc-800/80 pt-3">
@@ -700,7 +760,7 @@ export default function RecreationPreview({
                     <img
                       src={kf.dataUrl}
                       alt={`Keyframe ${kf.index} at ${kf.timeLabel}`}
-                      className="h-24 w-full object-cover"
+                      className="h-24 w-full bg-zinc-950 object-contain"
                     />
                     <span className="absolute right-1.5 bottom-1.5 rounded bg-black/75 px-1.5 py-0.5 font-mono text-[10px] text-zinc-200">
                       Shot {kf.index} · {kf.timeLabel}
@@ -750,19 +810,19 @@ export default function RecreationPreview({
                 </span>
               </div>
               <div className="relative flex h-48 items-center justify-center overflow-hidden bg-zinc-950">
-                {referenceItem?.sourceType === 'file' && referenceItem?.previewUrl ? (
+                {referenceItem?.previewUrl ? (
                   referenceItem.mediaType === 'video' ? (
                     <video
                       src={referenceItem.previewUrl}
                       muted
                       loop
-                      className="h-full w-full object-cover"
+                      className="h-full w-full bg-zinc-950 object-contain"
                     />
                   ) : (
                     <img
                       src={referenceItem.previewUrl}
                       alt="Reference"
-                      className="h-full w-full object-cover"
+                      className="h-full w-full bg-zinc-950 object-contain"
                     />
                   )
                 ) : (
@@ -799,13 +859,13 @@ export default function RecreationPreview({
                         src={result.subjectPreviewUrl}
                         muted
                         loop
-                        className="h-full w-full object-cover"
+                        className="h-full w-full bg-zinc-950 object-contain"
                       />
                     ) : (
                       <img
                         src={result.subjectPreviewUrl}
                         alt="User Subject"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full bg-zinc-950 object-contain"
                       />
                     )
                   ) : (

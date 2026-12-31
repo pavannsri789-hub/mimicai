@@ -85,7 +85,13 @@ export default function SubjectUploadBox({ mode = 'photo', subjectMedia, onFileS
           onClick={() => inputRef.current?.click()}
           role="button"
           tabIndex={0}
-          onKeyDown={(e) => e.key === 'Enter' && inputRef.current?.click()}
+          aria-label={isVideoMode ? 'Upload your subject clip or photo' : 'Upload your subject photo'}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              inputRef.current?.click();
+            }
+          }}
           className={`group flex min-h-[210px] cursor-pointer flex-col items-center justify-center rounded-xl border border-dashed p-6 text-center transition-all ${
             isDragging
               ? 'border-cyan-400 bg-cyan-500/10'
@@ -111,8 +117,8 @@ export default function SubjectUploadBox({ mode = 'photo', subjectMedia, onFileS
           </p>
           <p className="mt-1 text-xs text-zinc-500">
             {isVideoMode
-              ? 'Supports MP4, MOV, WEBM, JPG, PNG'
-              : 'Supports JPG, PNG · Best results with clear subject framing'}
+              ? 'Supports MP4, MOV, WEBM, JPG, PNG · Max 100 MB'
+              : 'Supports JPG, PNG · Max 100 MB · Best results with clear subject framing'}
           </p>
         </div>
       ) : (
@@ -130,11 +136,7 @@ export default function SubjectUploadBox({ mode = 'photo', subjectMedia, onFileS
               <img
                 src={subjectMedia.previewUrl}
                 alt={subjectMedia.name}
-                className={`h-full w-full ${
-                  subjectMedia.previewUrl?.startsWith('data:image/svg+xml')
-                    ? 'bg-slate-950 object-contain'
-                    : 'object-cover'
-                }`}
+                className="h-full w-full bg-zinc-950 object-contain"
               />
             )}
             <span className="absolute top-3 left-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-md">

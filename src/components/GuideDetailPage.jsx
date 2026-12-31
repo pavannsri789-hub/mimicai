@@ -143,34 +143,36 @@ export default function GuideDetailPage({ guide, onBack }) {
       )}
 
       {/* Copyable Prompt / Commands */}
-      <section className="rounded-2xl border border-violet-500/40 bg-zinc-950 p-5 shadow-lg shadow-violet-500/5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <Terminal className="h-4 w-4 text-violet-300" />
-            <h2 className="text-sm font-semibold text-white">Copy-Paste Prompt / Commands</h2>
+      {guide.id !== 'which-ai-for-which-job' && (
+        <section className="rounded-2xl border border-violet-500/40 bg-zinc-950 p-5 shadow-lg shadow-violet-500/5">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <Terminal className="h-4 w-4 text-violet-300" />
+              <h2 className="text-sm font-semibold text-white">Copy-Paste Prompt / Commands</h2>
+            </div>
+            <button
+              type="button"
+              onClick={handleCopy}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  Copied!
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy Prompt
+                </>
+              )}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={handleCopy}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white px-4 py-2 text-xs font-semibold text-zinc-950 transition hover:bg-zinc-200"
-          >
-            {copied ? (
-              <>
-                <Check className="h-3.5 w-3.5 text-emerald-600" />
-                Copied!
-              </>
-            ) : (
-              <>
-                <Copy className="h-3.5 w-3.5" />
-                Copy Prompt
-              </>
-            )}
-          </button>
-        </div>
-        <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 font-mono text-xs leading-relaxed text-zinc-100 select-all">
-          {guide.prompt}
-        </pre>
-      </section>
+          <pre className="max-h-96 overflow-y-auto whitespace-pre-wrap rounded-xl border border-zinc-800 bg-zinc-900/70 p-4 font-mono text-xs leading-relaxed text-zinc-100 select-all">
+            {guide.prompt}
+          </pre>
+        </section>
+      )}
     </div>
   );
 }
