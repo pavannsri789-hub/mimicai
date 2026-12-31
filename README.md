@@ -10,14 +10,45 @@ MimicAI analyzes reference photos and videos directly in your browser to extract
 
 **Live demo:** [https://mimic-ai-seven.vercel.app](https://mimic-ai-seven.vercel.app)
 
+## How It Works
+
+```mermaid
+flowchart LR
+    A[Reference Photo / Video / YouTube Link] --> B[Browser Canvas Analysis]
+    B --> C[Lighting, Palette, Framing & Keyframes]
+    D[Subject Media + Style Controls] --> E[Prompt Builder]
+    C --> E
+    E --> F[4 Tailored AI Recreation Prompts]
+```
+
+Everything runs locally in your browser via HTML5 Canvas and Web APIs — no uploaded photos or videos leave your device.
+
 ## Features
 
 - **Photo Studio** — Upload a reference photo (or paste a YouTube link) and a subject photo to extract lighting, contrast, color temperature, palette, and framing, producing four prompt styles (*Exact Match*, *Upgraded Style*, *Creative Twist*, *Clean Editorial*).
-- **Video Studio** — Samples keyframes directly in-browser via HTML5 Canvas, estimates frame-to-frame motion and clip duration, classifies video style, and generates shot-by-shot build prompts.
+- **Video Studio** — Samples keyframes directly in-browser, estimates frame-to-frame motion and clip duration, classifies video style, and generates shot-by-shot build prompts.
 - **Resources & Prompt Library** — Built-in guides and curated prompt inspirations.
-- **Privacy-First Client Processing** — Uploaded photos and videos are processed locally in the browser with no server-side media uploads; prompt history is stored in `localStorage`.
+- **Privacy-First Processing** — Local browser analysis with zero server-side media uploads; prompt history stays in `localStorage`.
 - **Optional Dev Middleware** — Includes a local Vite `/api/recreate` endpoint (`server/recreateHandler.js`) with rate limiting and input validation.
 - **Optional Google Sign-In** — Supports live Google OAuth via `VITE_GOOGLE_CLIENT_ID`, or local demo sign-in when unset.
+
+## Project Structure
+
+```text
+mimicai/
+├── public/                 # Static icons and preview galleries
+├── server/
+│   └── recreateHandler.js  # Optional Vite dev middleware (/api/recreate)
+├── src/
+│   ├── components/         # Studio UI, upload boxes, previews, resources, auth & legal pages
+│   ├── data/               # Built-in prompt libraries and resource guides
+│   ├── services/
+│   │   └── mimicApi.js     # Client-side Canvas image/video analysis & prompt builders
+│   ├── App.jsx             # Studio navigation, state, and history
+│   └── main.jsx            # Entry point
+├── vercel.json             # Security headers & CSP config
+└── vite.config.js          # Vite + Tailwind + local API middleware plugin
+```
 
 ## Tech Stack
 
@@ -55,9 +86,16 @@ Copy `.env.example` to `.env` if configuring optional integrations:
 - `GEMINI_API_KEY` — optional key placeholder in `.env.example`
 - `VITE_GOOGLE_CLIENT_ID` — optional Google Cloud OAuth Client ID for live Google Sign-In
 
+## Roadmap
+
+- Add automated unit tests for pixel analysis and prompt generation
+- Improve keyframe sampling and pacing/audio analysis for longer clips
+- Add accessibility audits and mobile polish
+- Add optional server-side AI backend examples
+
 ## Contributing
 
-Issues and pull requests are welcome. Feel free to open an issue describing a bug, prompt template idea, or UI improvement.
+Issues and pull requests are welcome. Open an issue to report a bug, suggest a prompt template, or propose an improvement.
 
 ## License
 
