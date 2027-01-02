@@ -3,6 +3,7 @@ export const THREADS_PHOTO_CATEGORIES = ["All","Gemini","Nano Banana","ChatGPT"]
 export const THREADS_PHOTO_PROMPTS = [
   {
     "id": "mafia-cover",
+    "audience": "Men",
     "title": "Dark Mafia Romance Cover Portrait",
     "target": "Gemini",
     "author": "@michael.yamonchet",
@@ -13,6 +14,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "8k-remaster",
+    "audience": "Women",
     "title": "Blurry Photo to 8K Cinematic Remaster",
     "target": "Gemini",
     "author": "@positiveinfo_bybobdjamin",
@@ -23,6 +25,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "low-key-backlit",
+    "audience": "Men",
     "title": "Low-Key Backlit Studio Portrait",
     "target": "Gemini",
     "author": "@vampire__2112",
@@ -33,6 +36,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "bw-profile",
+    "audience": "Men",
     "title": "Minimalist B&W Profile Portrait",
     "target": "Gemini",
     "author": "@glooomyboy",
@@ -43,6 +47,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "flash-linen",
+    "audience": "Women",
     "title": "Direct-Flash Indoor Linen Portrait",
     "target": "Nano Banana",
     "author": "@zarairahh",
@@ -53,6 +58,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "90s-disposable",
+    "audience": "Women",
     "title": "1990s Disposable Camera Snapshot",
     "target": "Nano Banana",
     "author": "@creativexio",
@@ -63,6 +69,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "chiaroscuro-bw",
+    "audience": "Men",
     "title": "Chiaroscuro High-Fashion B&W Portrait",
     "target": "Nano Banana",
     "author": "@rovvmut",
@@ -73,6 +80,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "crimson-studio",
+    "audience": "Men",
     "title": "Dramatic Crimson Studio Portrait",
     "target": "Nano Banana",
     "author": "@rovvmut",
@@ -83,6 +91,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "4k-restore",
+    "audience": "Women",
     "title": "Strict Identity-Preserving 4K Upscale",
     "target": "Nano Banana",
     "author": "@lzybrnr",
@@ -93,6 +102,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "gta-poster",
+    "audience": "Men",
     "title": "GTA VI Promotional Game Poster",
     "target": "ChatGPT",
     "author": "@pramodya1st",
@@ -103,6 +113,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "luxury-mag-bw",
+    "audience": "Women",
     "title": "B&W Luxury Magazine Cover Portrait",
     "target": "ChatGPT",
     "author": "@nitasulak",
@@ -113,6 +124,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "smoke-disintegrate",
+    "audience": "Men",
     "title": "Smoke Disintegration Grunge Portrait",
     "target": "ChatGPT",
     "author": "@chida.mohamed_",
@@ -122,6 +134,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "tousled-bw-closeup",
+    "audience": "Men",
     "title": "Tousled-Hair B&W Side-Lit Close-Up",
     "target": "Gemini",
     "summary": "Intense monochrome close-up with soft side light and deep shadows.",
@@ -129,6 +142,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "amber-spotlight-puffer",
+    "audience": "Men",
     "title": "Amber Spotlight Puffer Jacket Portrait",
     "target": "Gemini",
     "summary": "Low-light portrait under a soft amber spotlight grazing glasses and hair.",
@@ -136,6 +150,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "urban-decay-balcony",
+    "audience": "Men",
     "title": "Urban Decay Concrete Balcony Editorial",
     "target": "Gemini",
     "summary": "Low-angle 8K fashion editorial on a concrete balcony framed by foliage.",
@@ -143,6 +158,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "vintage-classroom-sunlight",
+    "audience": "Men",
     "title": "Vintage Classroom Diagonal Sunlight Portrait",
     "target": "ChatGPT",
     "summary": "Candid distant portrait in a vintage classroom with golden diagonal window beams.",
@@ -150,6 +166,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "90s-flash-poster-wall",
+    "audience": "Men",
     "title": "1990s Direct-Flash Poster Wall Portrait",
     "target": "Nano Banana",
     "summary": "Point-and-shoot 90s flash portrait in front of a cluttered poster and Polaroid wall.",
@@ -157,6 +174,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "meadow-camping-chair",
+    "audience": "Unisex",
     "title": "Telephoto Meadow Camping Chair Documentary",
     "target": "ChatGPT",
     "summary": "Distant 3:4 telephoto documentary shot in a vast meadow with lush foreground bokeh.",
@@ -164,6 +182,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "cyberpunk-golden-eyeband",
+    "audience": "Men",
     "title": "Cyberpunk Golden Eye-Band Studio Portrait",
     "target": "ChatGPT",
     "summary": "Deep blue studio portrait lit by a sharp horizontal band of golden light across the eyes.",
@@ -171,6 +190,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "embossed-metallic-coin",
+    "audience": "Unisex",
     "title": "Embossed Metallic Coin Profile Portrait",
     "target": "Nano Banana",
     "summary": "Realistic engraved relief coin featuring your exact profile on a minimal dark surface.",
@@ -178,6 +198,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "sketch-cartoon-caricature",
+    "audience": "Unisex",
     "title": "Sketch-Style Cartoon Caricature (JSON)",
     "target": "Nano Banana",
     "summary": "Structured JSON prompt for an expressive ink-outlined caricature on white.",
@@ -185,6 +206,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "neutral-grey-headshot",
+    "audience": "Unisex",
     "title": "Neutral Grey Studio Professional Headshot",
     "target": "Nano Banana",
     "summary": "Clean 4K studio headshot with soft balanced lighting and natural skin texture.",
@@ -192,6 +214,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "2000s-photobooth-grid",
+    "audience": "Men",
     "title": "2000s Magazine 2x2 Photobooth Grid",
     "target": "Gemini",
     "summary": "Cool-toned 2x2 editorial photobooth collage with four poses and subtle film grain.",
@@ -199,6 +222,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "cyan-blue-studio-editorial",
+    "audience": "Unisex",
     "title": "High-Tech Cyan-Blue Studio Editorial",
     "target": "Nano Banana",
     "summary": "Futuristic monochrome blue studio editorial with cyan key and warm rim highlight.",
@@ -206,6 +230,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "amber-teal-split-lighting",
+    "audience": "Unisex",
     "title": "Dual-Tone Amber & Teal Split-Lighting Portrait (JSON)",
     "target": "ChatGPT",
     "summary": "4:5 chest-up studio portrait with warm amber rim light and cool navy-teal fill.",
@@ -213,6 +238,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "3d-pixar-character",
+    "audience": "Men",
     "title": "3D Pixar-Style Stylized Character Portrait",
     "target": "Gemini",
     "summary": "Smooth animated film-style 3D character render on a clean light gray backdrop.",
@@ -220,6 +246,7 @@ export const THREADS_PHOTO_PROMPTS = [
   },
   {
     "id": "golden-hour-profile-flare",
+    "audience": "Men",
     "title": "Golden Hour Side Profile & Lens Flare",
     "target": "Gemini",
     "summary": "Dramatic sunset side profile with orange lens flare, rim light, and creamy bokeh.",

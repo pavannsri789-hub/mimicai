@@ -82,7 +82,7 @@ export default function PhotoRecreationSection({ standalone = false }) {
   useEffect(() => {
     if (cachedVaultPrompts) return;
     let active = true;
-    fetch('/data/vault-prompts.json')
+    fetch('/data/vault-prompts.json', { cache: 'no-cache' })
       .then((res) => {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         return res.json();
