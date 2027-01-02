@@ -1,0 +1,16 @@
+{
+  "name": "MimicAI — AI Photo & Video Prompt Studio",
+  "short_name": "MimicAI",
+  "description": "Recreate any viral photo or video style with 639+ curated AI prompts for ChatGPT, Gemini, Nano Banana, Veo, Runway, and Kling.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#12100e",
+  "theme_color": "#12100e",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

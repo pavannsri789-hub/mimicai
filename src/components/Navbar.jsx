@@ -1,4 +1,4 @@
-import { Sparkles, Image as ImageIcon, Film, BookOpen, LogIn, LogOut } from 'lucide-react';
+import { Sparkles, Image as ImageIcon, Film, LayoutGrid, BookOpen, LogIn, LogOut } from 'lucide-react';
 
 export default function Navbar({ activePage, onChangePage, user, onLogout }) {
   return (
@@ -19,7 +19,7 @@ export default function Navbar({ activePage, onChangePage, user, onLogout }) {
             </div>
           </div>
 
-          {/* Desktop Photo / Video / Resources Switcher */}
+          {/* Desktop Photo / Video / Prompt Vault / Resources Switcher */}
           <nav
             aria-label="Primary navigation"
             className="hidden items-center gap-1 rounded-xl border border-zinc-800 bg-zinc-950/90 p-1 sm:flex"
@@ -49,6 +49,19 @@ export default function Navbar({ activePage, onChangePage, user, onLogout }) {
             >
               <Film className="h-3.5 w-3.5" />
               Video Studio
+            </button>
+            <button
+              type="button"
+              onClick={() => onChangePage('prompts')}
+              aria-current={activePage === 'prompts' ? 'page' : undefined}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                activePage === 'prompts'
+                  ? 'bg-orange-400 text-zinc-950 shadow-sm shadow-orange-400/30'
+                  : 'text-zinc-400 hover:bg-zinc-900 hover:text-zinc-100'
+              }`}
+            >
+              <LayoutGrid className="h-3.5 w-3.5" />
+              Prompt Vault
             </button>
             <button
               type="button"
@@ -109,45 +122,58 @@ export default function Navbar({ activePage, onChangePage, user, onLogout }) {
         {/* Mobile Nav Row (360px–639px) */}
         <nav
           aria-label="Mobile navigation"
-          className="grid grid-cols-3 gap-1 pb-2.5 sm:hidden"
+          className="grid grid-cols-4 gap-1 pb-2.5 sm:hidden"
         >
           <button
             type="button"
             onClick={() => onChangePage('photo')}
             aria-current={activePage === 'photo' ? 'page' : undefined}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-all ${
               activePage === 'photo'
                 ? 'bg-amber-500 text-zinc-950 shadow-sm shadow-amber-500/30'
                 : 'border border-zinc-800 bg-zinc-950/90 text-zinc-400 hover:text-zinc-100'
             }`}
           >
-            <ImageIcon className="h-3.5 w-3.5 shrink-0" />
+            <ImageIcon className="h-3 w-3 shrink-0" />
             <span>Photo</span>
           </button>
           <button
             type="button"
             onClick={() => onChangePage('video')}
             aria-current={activePage === 'video' ? 'page' : undefined}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-all ${
               activePage === 'video'
                 ? 'bg-amber-400 text-zinc-950 shadow-sm shadow-amber-400/30'
                 : 'border border-zinc-800 bg-zinc-950/90 text-zinc-400 hover:text-zinc-100'
             }`}
           >
-            <Film className="h-3.5 w-3.5 shrink-0" />
+            <Film className="h-3 w-3 shrink-0" />
             <span>Video</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onChangePage('prompts')}
+            aria-current={activePage === 'prompts' ? 'page' : undefined}
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-all ${
+              activePage === 'prompts'
+                ? 'bg-orange-400 text-zinc-950 shadow-sm shadow-orange-400/30'
+                : 'border border-zinc-800 bg-zinc-950/90 text-zinc-400 hover:text-zinc-100'
+            }`}
+          >
+            <LayoutGrid className="h-3 w-3 shrink-0" />
+            <span>Vault</span>
           </button>
           <button
             type="button"
             onClick={() => onChangePage('resources')}
             aria-current={activePage === 'resources' ? 'page' : undefined}
-            className={`inline-flex items-center justify-center gap-1 rounded-lg px-2 py-1.5 text-xs font-semibold transition-all ${
+            className={`inline-flex items-center justify-center gap-1 rounded-lg px-1 py-1.5 text-[11px] font-semibold transition-all ${
               activePage === 'resources'
                 ? 'bg-emerald-500 text-zinc-950 shadow-sm shadow-emerald-500/30'
                 : 'border border-zinc-800 bg-zinc-950/90 text-zinc-400 hover:text-zinc-100'
             }`}
           >
-            <BookOpen className="h-3.5 w-3.5 shrink-0" />
+            <BookOpen className="h-3 w-3 shrink-0" />
             <span>Resources</span>
           </button>
         </nav>

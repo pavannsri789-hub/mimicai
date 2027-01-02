@@ -28,7 +28,7 @@ import {
   generateRecreatedMedia,
 } from './services/mimicApi';
 
-const VALID_PAGES = new Set(['photo', 'video', 'resources', 'login', 'privacy', 'terms']);
+const VALID_PAGES = new Set(['photo', 'video', 'prompts', 'resources', 'login', 'privacy', 'terms']);
 const MAX_UPLOAD_BYTES = 100 * 1024 * 1024;
 const HISTORY_STORAGE_KEY = 'mimicai_history';
 const MAX_HISTORY_ITEMS = 15;
@@ -103,6 +103,48 @@ export default function App() {
     if (window.location.hash !== nextHash) {
       window.location.hash = activePage;
     }
+    const seoMap = {
+      photo: {
+        title: 'MimicAI — Photo Studio | Recreate Any Photo Style',
+        description:
+          'Upload a reference photo and your subject photo to extract lighting, palette, and 4 tailored recreation prompts for ChatGPT or Gemini.',
+      },
+      video: {
+        title: 'MimicAI — Video Studio | Viral Reel & Motion Prompts',
+        description:
+          'Upload a reference video to extract 4 keyframes, detect video type, and generate shot-by-shot build prompts for Veo, Runway, or Kling.',
+      },
+      prompts: {
+        title: 'Prompt Vault — 639+ AI Photo Prompts | MimicAI',
+        description:
+          'Browse 639+ curated AI photo recreation prompts with preview looks for men, women, couples, and unisex styles on ChatGPT, Gemini, and Nano Banana.',
+      },
+      resources: {
+        title: 'Resources & Setup Guides | MimicAI',
+        description:
+          'AI creator setup guides, Gemini photo editing JSON prompts, and curated workflow skills inside MimicAI.',
+      },
+      login: {
+        title: 'Sign In | MimicAI',
+        description: 'Sign in or create your MimicAI workspace account.',
+      },
+      privacy: {
+        title: 'Privacy Policy | MimicAI',
+        description: 'How MimicAI handles browser-local photo/video analysis and data privacy.',
+      },
+      terms: {
+        title: 'Terms of Service | MimicAI',
+        description: 'Terms of service for using MimicAI.',
+      },
+    };
+    const meta = seoMap[activePage] || seoMap.photo;
+    document.title = meta.title;
+    const descEl = document.querySelector('meta[name="description"]');
+    if (descEl) descEl.setAttribute('content', meta.description);
+    const ogTitleEl = document.querySelector('meta[property="og:title"]');
+    if (ogTitleEl) ogTitleEl.setAttribute('content', meta.title);
+    const ogDescEl = document.querySelector('meta[property="og:description"]');
+    if (ogDescEl) ogDescEl.setAttribute('content', meta.description);
   }, [activePage]);
 
   useEffect(() => {
@@ -418,6 +460,8 @@ export default function App() {
 
         {activePage === 'login' ? (
           <LoginPage onLogin={handleLogin} onBack={() => handleChangePage('photo')} />
+        ) : activePage === 'prompts' ? (
+          <PhotoRecreationSection standalone />
         ) : activePage === 'resources' ? (
           <ResourcesPage />
         ) : activePage === 'privacy' || activePage === 'terms' ? (
@@ -513,7 +557,7 @@ export default function App() {
           />
         </section>
 
-        {isVideoPage ? <AgentGuideSection mode={activePage} /> : <PhotoRecreationSection />}
+        {isVideoPage && <AgentGuideSection mode={activePage} />}
 
         {promptHistory.length > 0 && (
           <section className="mt-8 rounded-2xl border border-zinc-800/90 bg-zinc-900/60 backdrop-blur-sm">
@@ -594,9 +638,9 @@ export default function App() {
         <div className="mt-10 flex items-center justify-center gap-2 text-xs text-zinc-500">
           <Sparkles className="h-3.5 w-3.5 text-violet-400" />
           <span>
-            Switch between <strong>Photo Studio</strong>, <strong>Video Studio</strong>, and{' '}
-            <strong>Resources</strong> anytime — each page keeps its own uploads and prompts
-            separate.
+            Switch between <strong>Photo Studio</strong>, <strong>Video Studio</strong>,{' '}
+            <strong>Prompt Vault</strong>, and <strong>Resources</strong> anytime — each page keeps
+            its own uploads and prompts separate.
           </span>
         </div>
           </>
