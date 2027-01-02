@@ -115,9 +115,9 @@ export default function App() {
           'Upload a reference video to extract 4 keyframes, detect video type, and generate shot-by-shot build prompts for Veo, Runway, or Kling.',
       },
       prompts: {
-        title: 'Prompt Vault — 639+ AI Photo Prompts | MimicAI',
+        title: 'Prompt Vault — 1,151+ AI Photo Prompts | MimicAI',
         description:
-          'Browse 639+ curated AI photo recreation prompts with preview looks for men, women, couples, and unisex styles on ChatGPT, Gemini, and Nano Banana.',
+          'Browse 1,151+ curated AI photo recreation prompts with preview looks for men, women, couples, and unisex styles on ChatGPT, Gemini, and Nano Banana.',
       },
       resources: {
         title: 'Resources & Setup Guides | MimicAI',
